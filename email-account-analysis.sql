@@ -1,15 +1,12 @@
 
-WITH accounts AS (
+WITH account_context AS (
     SELECT
-        s.date AS date,
+        a.id AS account_id,
+        s.date AS account_date,
         sp.country,
         a.send_interval,
         a.is_verified,
-        a.is_unsubscribed,
-        COUNT(DISTINCT a.id) AS account_cnt,
-        0 AS sent_msg,
-        0 AS open_msg,
-        0 AS visit_msg
+        a.is_unsubscribed
     FROM `DA.account` AS a
     JOIN `DA.account_session` AS acs
         ON a.id = acs.account_id
@@ -17,13 +14,50 @@ WITH accounts AS (
         ON acs.ga_session_id = s.ga_session_id
     JOIN `DA.session_params` AS sp
         ON s.ga_session_id = sp.ga_session_id
+),
+
+sent_messages AS (
+    SELECT DISTINCT
+        id_message,
+        id_account,
+        sent_date
+    FROM `DA.email_sent`
+),
+
+opened_messages AS (
+    SELECT DISTINCT id_message
+    FROM `DA.email_open`
+    WHERE id_message IS NOT NULL
+),
+
+visited_messages AS (
+    SELECT DISTINCT id_message
+    FROM `DA.email_visit`
+    WHERE id_message IS NOT NULL
+),
+
+accounts AS (
+    SELECT
+        account_date AS date,
+        country,
+        send_interval,
+        is_verified,
+        is_unsubscribed,
+        COUNT(DISTINCT account_id) AS account_cnt,
+        0 AS sent_msg,
+        0 AS open_msg,
+        0 AS visit_msg
+    FROM account_context
     GROUP BY 1, 2, 3, 4, 5
 ),
 
 emails AS (
     SELECT
-        DATE_ADD(s.date, INTERVAL es.sent_date DAY) AS date,
-        sp.country,
+        DATE_ADD(
+            a.account_date,
+            INTERVAL es.sent_date DAY
+        ) AS date,
+        a.country,
         a.send_interval,
         a.is_verified,
         a.is_unsubscribed,
@@ -31,18 +65,12 @@ emails AS (
         COUNT(DISTINCT es.id_message) AS sent_msg,
         COUNT(DISTINCT eo.id_message) AS open_msg,
         COUNT(DISTINCT ev.id_message) AS visit_msg
-    FROM `DA.email_sent` AS es
-    JOIN `DA.account` AS a
-        ON es.id_account = a.id
-    JOIN `DA.account_session` AS acs
-        ON a.id = acs.account_id
-    JOIN `DA.session` AS s
-        ON acs.ga_session_id = s.ga_session_id
-    JOIN `DA.session_params` AS sp
-        ON s.ga_session_id = sp.ga_session_id
-    LEFT JOIN `DA.email_open` AS eo
+    FROM sent_messages AS es
+    JOIN account_context AS a
+        ON es.id_account = a.account_id
+    LEFT JOIN opened_messages AS eo
         ON es.id_message = eo.id_message
-    LEFT JOIN `DA.email_visit` AS ev
+    LEFT JOIN visited_messages AS ev
         ON es.id_message = ev.id_message
     GROUP BY 1, 2, 3, 4, 5
 ),
