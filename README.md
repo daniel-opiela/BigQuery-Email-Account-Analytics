@@ -9,7 +9,6 @@ Originally developed as part of the Mate Academy Data Analytics programme and su
 
 ## Dashboard
 
-- [Interactive dashboard – Looker Studio](https://datastudio.google.com/reporting/a636e42d-2212-45e0-9726-13c3cd322dd3)
 - [Full dashboard – PDF](./Email_%26_Account_Performance_Analytics..pdf)
 - [SQL source code](./email-account-analysis.sql)
 
