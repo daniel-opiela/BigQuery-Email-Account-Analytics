@@ -1,133 +1,151 @@
 
-# Email & Account Performance Analysis
+# Email & Account Performance Analytics
 
 ## Project Overview
 
-A cloud-based data analytics project focused on
-email marketing performance, account metrics
-and geographic segmentation using Google BigQuery
-and Looker Studio (Data Studio).
+An end-to-end data analytics project focused on email marketing performance, account acquisition, customer segmentation and geographic analysis using Google BigQuery and Looker Studio.
 
-This educational project was developed as part of
-the Mate Academy Data Analytics program.
+Originally developed as part of the Mate Academy Data Analytics programme and subsequently enhanced through SQL refactoring, data quality analysis, result validation and dashboard redesign.
+
+## Dashboard
+
+- [Interactive dashboard – Looker Studio](https://datastudio.google.com/reporting/a636e42d-2212-45e0-9726-13c3cd322dd3)
+- [Full dashboard – PDF](./Email_%26_Account_Performance_Analytics..pdf)
+- [SQL source code](./email-account-analysis.sql)
+
+### Executive Overview
+
+![Executive Overview](./executive-overview.png)
+
+### Audience & Engagement
+
+![Audience and Engagement](./audience-engagement.png)
 
 ## Business Objectives
 
-- Analyze email marketing performance.
-- Compare email engagement across countries.
-- Analyze verified and unverified accounts.
-- Explore the relationship between sending
-  intervals and email engagement.
-- Identify leading countries based on account
-  and email volumes.
+- Monitor email marketing performance and account acquisition.
+- Identify leading markets by account and email volumes.
+- Compare engagement across different sending intervals.
+- Analyse engagement by account verification status.
+- Explore customer subscription status.
+- Provide data-driven business recommendations.
 
-## Dashboard Preview
+## Key Performance Indicators
 
-![Looker Studio Dashboard](looker-dashboard.png)
+Reporting period: 1 November 2020 – 25 February 2021.
 
-## SQL Query
+| Metric | Value |
+|---|---:|
+| Accounts created | 21,327 |
+| Emails sent | 403,014 |
+| Emails opened | 143,103 |
+| Clicked emails | 15,754 |
+| Open rate | 35.51% |
+| Click rate | 3.91% |
+| Markets analysed | 11 |
 
-[View SQL source code](email-account-analysis.sql)
+Open rate = unique opened messages / sent messages.
 
-The SQL query combines account, session and email
-data from seven source tables in Google BigQuery.
+Click rate = unique clicked messages / sent messages.
 
-## Data Workflow
+## Technologies & Skills
 
-1. Extract account and session data.
-2. Extract email activity data.
-3. Aggregate account and email metrics separately.
-4. Combine datasets using UNION ALL.
-5. Calculate country-level totals.
-6. Rank countries using window functions.
-7. Visualize analytical results in Looker Studio.
+- Google BigQuery
+- GoogleSQL
+- Looker Studio (Data Studio)
+- Common Table Expressions (CTEs)
+- INNER JOIN and LEFT JOIN
+- UNION ALL
+- Window functions and DENSE_RANK()
+- Data aggregation and transformation
+- Data quality assessment
+- SQL result validation
+- Interactive dashboard development
+- Business intelligence and customer segmentation
 
-## Key Metrics
+## Data Processing Workflow
 
-| Metric | Description |
-|---|---|
-| Account Count | Account count within each group |
-| Sent Messages | Number of sent messages |
-| Open Messages | Number of opened messages |
-| Visit Messages | Messages associated with visits |
-| Open Rate | Email opening rate |
-| CTR | Click-through rate |
-| Send Interval | Email sending interval |
-| Verification Status | Account verification status |
+1. Combine account, session and geographic information.
+2. Identify duplicate email records and deduplicate message-level data.
+3. Calculate account and email metrics separately.
+4. Calculate email sending dates using date offsets.
+5. Combine aggregated datasets using UNION ALL.
+6. Calculate country-level totals and rankings using window functions.
+7. Select countries ranked in the top 10 by account or email volume.
+8. Visualise the resulting dataset in Looker Studio.
+
+The final dataset contains 4,553 aggregated records.
+
+## Data Quality & Validation
+
+Data quality checks identified:
+
+- 868,056 source email records.
+- 866,605 unique sent message IDs.
+- 1,433 repeated message IDs.
+- 1,451 additional duplicate rows.
+- Missing relationships between source tables.
+- Email opening and clicking records without matching sent messages.
+
+The refactored SQL query was validated against the original implementation using bidirectional EXCEPT DISTINCT comparisons.
+
+| Validation metric | Result |
+|---|---:|
+| Original query rows | 4,553 |
+| Refactored query rows | 4,553 |
+| Records found only in the original result | 0 |
+| Records found only in the refactored result | 0 |
+
+The refactored query produced an equivalent final result for the tested dataset.
 
 ## Key Business Insights
 
-- The United States recorded the highest email
-  volume among the displayed countries.
-- India and Canada were also major contributors
-  to email volume.
-- Engagement metrics varied across sending intervals.
-- The report allows comparison between verified
-  and unverified accounts.
+### 1. Market Concentration
 
-## Business Recommendations
+The United States was the largest market, accounting for approximately 58% of analysed email volume.
 
-- Investigate differences in email engagement
-  across countries.
-- Evaluate email sending frequency.
-- Analyze engagement by account verification status.
-- Test email content and campaign strategies.
+### 2. Email Sending Frequency
 
-Further analysis is required before implementing
-these recommendations.
+The three-day sending interval achieved the highest engagement:
 
-## SQL Techniques
+- Open rate: 58.19%.
+- Click rate: 11.17%.
 
-- Common Table Expressions (CTEs)
-- INNER JOIN
-- LEFT JOIN
-- COUNT(DISTINCT)
-- SUM and GROUP BY
-- UNION ALL
-- DATE_ADD
-- Window functions
-- PARTITION BY
-- DENSE_RANK
-- Data filtering
+However, this segment contained only 38 accounts, while daily sending represented approximately 98.56% of analysed email volume.
 
-## Tools and Technologies
+Recommendation: conduct a controlled A/B test before changing the sending frequency.
 
-- Google BigQuery
-- Google Cloud Platform
-- GoogleSQL
-- Looker Studio / Data Studio
-- GitHub
+### 3. Account Verification
 
-## Data Quality and Limitations
+Verified accounts achieved a higher click rate than unverified accounts (3.95% vs. 0.97%).
 
-- Multiple sessions per account may affect
-  aggregation and message attribution.
-- Distinct counts within individual groups
-  may not remain distinct when summed.
-- The ranking combines the top 10 positions
-  from two different metrics, potentially
-  returning more than 10 countries.
-- The dashboard includes an Others category.
-- SQL results and dashboard rate calculations
-  require further validation against source data.
+Recommendation: investigate the relationship between verification and engagement before introducing changes to the verification process.
 
-## Skills Demonstrated
+### 4. Subscription Status
 
-- Relational database querying
-- Multi-table joins
-- Data aggregation
-- Analytical SQL
-- Window functions
-- Data transformation
-- Business intelligence reporting
-- Data visualization
-- Project documentation
+82.9% of analysed accounts were subscribed, while 17.1% were unsubscribed.
 
-## Project Status
+Recommendation: investigate factors associated with unsubscription to identify opportunities for improving subscriber retention.
 
-Completed educational project - Mate Academy.
+## Data Scope & Limitations
 
-SQL formatting and project documentation were
-subsequently improved with AI assistance.
+- Approximately 39% of unique source sent messages were excluded due to missing relationships between source tables, before country ranking filters were applied.
+- The analysis covers 11 markets selected using two independent top-10 country rankings.
+- Country rankings are calculated for the full reporting period.
+- Opens and clicks are attributed to the corresponding email sending date.
+- Segment sizes differ substantially, limiting direct comparisons.
+- Subscription status is not a time-based unsubscribe rate.
+- Observed relationships do not establish causality.
+- The interactive dashboard depends on access to the original BigQuery data source. A static PDF and dashboard previews are provided as alternatives.
 
-The original analytical logic was preserved.
+## Data Source
+
+Educational e-commerce dataset provided by Mate Academy.
+
+Source-level data is not included in this repository.
+
+## Author
+
+Daniel Opiela
+
+Computer Science student specialising in Database Administration, developing skills in Data Analytics and Data Engineering.
